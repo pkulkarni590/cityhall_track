@@ -6,7 +6,7 @@ A premium, full-stack project management portal built for Innovation Team Memphi
 
 - **Frontend**: React 18, Vite, Tailwind CSS, Framer Motion, @dnd-kit, Recharts
 - **Backend**: Python Flask, SQLAlchemy, Flask-JWT-Extended, bcrypt
-- **Database**: SQLite (file-based, persistent)
+- **Database**: SQLite for local dev; set `DATABASE_URL` to Postgres in production (required on Vercel — see below)
 
 ## Features
 
@@ -31,7 +31,7 @@ A premium, full-stack project management portal built for Innovation Team Memphi
 ### Backend Setup
 
 ```bash
-cd innovation-memphis
+cd cityhall_track
 
 # Create virtual environment
 python3 -m venv venv
@@ -41,7 +41,7 @@ source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
 # Start the server
-cd backend && python app.py
+python app.py
 ```
 
 Backend runs on **http://localhost:5001**
@@ -49,7 +49,7 @@ Backend runs on **http://localhost:5001**
 ### Frontend Setup
 
 ```bash
-cd innovation-memphis/frontend
+cd cityhall_track/client
 
 # Install dependencies
 npm install
@@ -62,19 +62,13 @@ Frontend runs on **http://localhost:5173**
 
 ## Pre-loaded Data
 
-On first startup, the backend seeds:
+On first startup, the backend seeds accounts (all use password `Memphis2026!`):
 
-**Director Account**
-- Email: `director@innovationmemphis.gov`
-- Password: `Memphis2026!`
-- Role: Director
-
-**Team Members** (all use password `Memphis2026!`)
-- Sarah Chen — Manager
-- Marcus Johnson — Team Member
-- Amara Osei — Team Member
-- Derek Williams — Team Member
-- Jasmine Taylor — Viewer
+- Jasmine Worles — Director
+- April Steele — Manager
+- Prathmesh Kulkarni — Team Member
+- Justin Data — Team Member
+- Forwadly — Team Member
 
 **Sample Project**: Home 901 Website Revamp (In Progress, 65%)
 
@@ -92,23 +86,21 @@ On first startup, the backend seeds:
 ## Project Structure
 
 ```
-innovation-memphis/
+cityhall_track/
 ├── api/
 │   └── index.py            # Vercel Python Function entrypoint
-├── backend/
-│   ├── app.py              # Flask app + seed data
-│   ├── models.py           # SQLAlchemy models
-│   ├── auth.py             # JWT utils + role decorators
-│   ├── routes/
-│   │   ├── auth_routes.py
-│   │   ├── project_routes.py
-│   │   ├── task_routes.py
-│   │   ├── team_routes.py
-│   │   ├── document_routes.py
-│   │   ├── report_routes.py
-│   │   └── notification_routes.py
-│   └── .env
-├── frontend/
+├── app.py                  # Flask app + seed data
+├── models.py                # SQLAlchemy models
+├── auth.py                  # JWT utils + role decorators
+├── routes/
+│   ├── auth_routes.py
+│   ├── project_routes.py
+│   ├── task_routes.py
+│   ├── team_routes.py
+│   ├── document_routes.py
+│   ├── report_routes.py
+│   └── notification_routes.py
+├── client/
 │   ├── src/
 │   │   ├── api/            # Axios API clients
 │   │   ├── components/     # Reusable UI components
@@ -116,25 +108,33 @@ innovation-memphis/
 │   │   └── pages/          # Route pages
 │   ├── package.json
 │   └── tailwind.config.js
-├── requirements.txt         # Backend deps (shared by local dev + Vercel)
+├── requirements.txt         # Python deps (shared by local dev + Vercel)
 ├── vercel.json
+├── .env                      # local only, gitignored
 └── README.md
 ```
 
 ## Environment Variables
 
-Backend `.env`:
+`.env` (root, gitignored):
 ```
 SECRET_KEY=your-flask-secret
 JWT_SECRET_KEY=your-jwt-secret
+DATABASE_URL=postgresql://...   # required in production / on Vercel
 ```
+
+Vercel's deployment filesystem is read-only (only `/tmp` is writable, and it
+doesn't persist between invocations), so SQLite doesn't work there. Set
+`DATABASE_URL` in the Vercel project settings to a real Postgres instance
+(Vercel Postgres, Neon, Supabase, etc.) before deploying, or every request
+will fail trying to open the database file.
 
 ## Production Build
 
 ```bash
 # Build frontend
-cd frontend && npm run build
+cd client && npm run build
 
-# The Flask backend serves the built frontend from /
-cd backend && python app.py
+# The Flask app serves the built frontend from /
+python app.py
 ```
