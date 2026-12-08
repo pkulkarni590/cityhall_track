@@ -66,6 +66,7 @@ On first startup, the backend seeds accounts (all use password `Memphis2026!`):
 
 - Jasmine Worles — Director
 - April Steele — Manager
+- Jessica McMorric — Manager (`jessica.mcmorric@memphis`)
 - Prathmesh Kulkarni — Team Member
 - Justin Data — Team Member
 - Forwadly — Team Member

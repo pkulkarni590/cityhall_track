@@ -62,6 +62,7 @@ def create_app():
     with app.app_context():
         db.create_all()
         seed_data()
+        ensure_extra_users()
 
     return app
 
@@ -155,6 +156,30 @@ def seed_data():
 
     db.session.commit()
     print('✅ Seed data created successfully')
+
+
+# Accounts added after the initial seed. Created on startup if missing, so
+# databases that were already seeded pick them up too.
+EXTRA_USERS = [
+    {'name': 'Jessica McMorric', 'email': 'jessica.mcmorric@memphis', 'role': 'manager', 'title': 'Project Manager'},
+]
+
+
+def ensure_extra_users():
+    project = Project.query.filter_by(name='Home 901 Website Revamp').first()
+    created = False
+    for u_data in EXTRA_USERS:
+        if User.query.filter_by(email=u_data['email']).first():
+            continue
+        u = User(department='Innovation Team Memphis', **u_data)
+        u.set_password('Memphis2026!')
+        db.session.add(u)
+        db.session.flush()
+        if project:
+            db.session.add(ProjectMember(project_id=project.id, user_id=u.id, role_in_project='member'))
+        created = True
+    if created:
+        db.session.commit()
 
 
 if __name__ == '__main__':
