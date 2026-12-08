@@ -161,7 +161,7 @@ def seed_data():
 # Accounts added after the initial seed. Created on startup if missing, so
 # databases that were already seeded pick them up too.
 EXTRA_USERS = [
-    {'name': 'Jessica McMorric', 'email': 'jessica.mcmorric@memphis', 'role': 'manager', 'title': 'Project Manager'},
+    {'name': 'Jessica McMorric', 'email': 'jessica.mcmorric@memphistn.gov', 'role': 'manager', 'title': 'Project Manager'},
 ]
 
 
